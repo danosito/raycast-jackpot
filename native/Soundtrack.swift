@@ -105,7 +105,7 @@ struct Soundtrack {
         let speak = voice && (chaos || spin.jackpot || lineTime >= speechUntil)
         if spin.triple {
             add(spin.jackpot ? .arcadeJackpot : .arcadeWin, payout, speak ? 0.51 : 1)
-        } else {
+        } else if voice {
             let buzzTime = now + Double(result) / Spin.fps
             let distinct = buzzTime >= buzzUntil
             add(.buzzer, result + 1, chaos || distinct ? 0.74 : 0.19, fadeAt: line - 1)

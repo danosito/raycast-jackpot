@@ -1,10 +1,10 @@
 {
   "$schema": "https://www.raycast.com/schemas/extension.json",
   "name": "raycast-777",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "repository": "github:danosito/raycast-jackpot",
   "title": "777",
-  "description": "Spin a floating slot machine. Hit three sevens for Raycast confetti.",
+  "description": "Spin a floating slot machine. Pick your skin, sound and 777 celebration.",
   "icon": "icon.png",
   "author": "danosito",
   "platforms": ["macOS"],
@@ -21,6 +21,30 @@
     }
   ],
   "preferences": [
+    {
+      "name": "skin",
+      "title": "Machine Skin",
+      "description": "Choose the classic cabinet or a pink one with animated glitter.",
+      "type": "dropdown",
+      "required": false,
+      "default": "classic",
+      "data": [
+        { "title": "Classic", "value": "classic" },
+        { "title": "Pink Glitter", "value": "pink" }
+      ]
+    },
+    {
+      "name": "jackpotAction",
+      "title": "On 777",
+      "description": "Research opens 7 iTerm2 tabs and starts 7 Pi sessions per jackpot. May incur charges.",
+      "type": "dropdown",
+      "required": false,
+      "default": "confetti",
+      "data": [
+        { "title": "Confetti", "value": "confetti" },
+        { "title": "Research (7 Pi Sessions)", "value": "research" }
+      ]
+    },
     {
       "name": "pack",
       "title": "Sound Pack",
@@ -69,7 +93,7 @@
     "bundle": "bash tools/bundle.sh",
     "dev": "npm run build:player && ray develop",
     "dev:prebuilt": "test -x assets/slots && ray develop",
-    "test": "tsc --noEmit && mkdir -p .build && swiftc -O -swift-version 5 native/Spin.swift native/Machine.swift native/Soundtrack.swift tests/main.swift -o .build/verify && .build/verify"
+    "test": "tsc --noEmit && mkdir -p .build && swiftc -O -swift-version 5 native/Spin.swift native/Machine.swift native/Soundtrack.swift tests/main.swift -o .build/verify && .build/verify && node tests/research.mjs"
   },
   "dependencies": {
     "@raycast/api": "2.16.2"

@@ -6,6 +6,14 @@ enum SoundPack: String, Codable, CaseIterable {
     case gamblecore, chaos, arcade, classic
 }
 
+enum Skin: String, Codable, CaseIterable {
+    case classic, pink
+}
+
+enum JackpotAction: String, Codable, CaseIterable {
+    case confetti, research
+}
+
 struct Spin: Codable {
     static let fps = 60.0
     static let intro = 20
@@ -17,6 +25,9 @@ struct Spin: Codable {
     let size: Int
     let volume: Float
     var pack: SoundPack = .gamblecore
+    var skin: Skin = .classic
+    var jackpotAction: JackpotAction = .confetti
+    var celebrationAction: JackpotAction? { jackpot ? jackpotAction : nil }
 
     var valid: Bool { (1...64).contains(value) && (64...512).contains(size) && (0...1).contains(volume) }
     var jackpot: Bool { value == 64 }

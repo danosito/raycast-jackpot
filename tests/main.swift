@@ -21,6 +21,13 @@ for value in 1...64 {
     precondition(value == 1 + spin.symbols[0] + 4 * spin.symbols[1] + 16 * spin.symbols[2])
     precondition(spin.triple == (Set(spin.symbols).count == 1))
     precondition(spin.jackpot == (spin.symbols == [3, 3, 3]))
+    precondition(spin.skin == .classic && spin.celebrationAction == (value == 64 ? .confetti : nil))
+    var pink = spin
+    pink.skin = .pink
+    pink.jackpotAction = .research
+    let forwarded = try JSONDecoder().decode(Spin.self, from: JSONEncoder().encode(pink))
+    precondition(forwarded.skin == .pink && forwarded.celebrationAction == (value == 64 ? .research : nil))
+    precondition(pink.timeline(atlas.sheets) == spin.timeline(atlas.sheets))
     let expected = references[String(value)]!.documents
     precondition([1] + spin.endings + [2] == expected)
     let tracks = spin.timeline(atlas.sheets)
@@ -64,6 +71,16 @@ for (value, frame) in [(64, 10), (64, 53), (64, 125), (64, 199), (40, 199), (22,
     }
     let png = bitmap.representation(using: .png, properties: [:])!
     try png.write(to: root.appendingPathComponent(".build/spin-\(value)-\(frame).png"))
+    let pink = Spin(value: value, size: size, volume: 0, skin: .pink)
+    let live = machine.layers(for: pink, side: CGFloat(size))
+    precondition(live.sublayers!.count > 5 && live.sublayers![5].animation(forKey: "opacity") != nil)
+    context.clear(CGRect(x: 0, y: 0, width: size, height: size))
+    machine.layers(for: pink, side: CGFloat(size), still: frame).render(in: context)
+    let colored = NSBitmapImageRep(cgImage: context.makeImage()!)
+    let trim = colored.colorAt(x: 160, y: 395)!.usingColorSpace(.deviceRGB)!
+    precondition(trim.redComponent > trim.greenComponent && trim.blueComponent > trim.greenComponent)
+    let swatch = colored.representation(using: .png, properties: [:])!
+    try swatch.write(to: root.appendingPathComponent(".build/pink-\(value)-\(frame).png"))
 }
 print("OK: 64 combinations, four triples, one jackpot, all animation tracks and atlas bounds")
 
@@ -81,11 +98,15 @@ for pack in SoundPack.allCases {
         precondition(mix.cues.contains(.go) == speaks)
         precondition(mix.cues.contains(.winning) == (speaks && spin.triple))
         precondition(mix.cues.contains(.dang) == (speaks && !spin.triple))
-        precondition(mix.cues.contains(.buzzer) == (pack != .classic && !spin.triple))
+        precondition(mix.cues.contains(.buzzer) == (speaks && !spin.triple))
         precondition(mix.cues.contains(pack == .classic ? .jackpot : .arcadeJackpot) == spin.jackpot)
         let overlap = track.render(spin, at: 0.05)
         precondition(overlap.cues.contains(.go) == (pack == .chaos))
         if pack == .gamblecore { precondition(overlap.hasVoice == spin.jackpot) }
+        if pack == .arcade && !spin.triple {
+            precondition(mix.cues == [.roll, .ticks, .stop0, .stop1, .stop2])
+            precondition(overlap.cues == mix.cues)
+        }
     }
 }
 var quiet = bank

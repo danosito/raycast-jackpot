@@ -11,6 +11,8 @@
 size=176
 volume=0.45
 pack=gamblecore  # gamblecore, chaos, arcade or classic
+skin=classic     # classic or pink
+jackpot=confetti # research launches 7 potentially billable Pi sessions per 777
 
 set -eu
 player="$(cd "$(dirname "$0")/.." && pwd)/assets/slots"
@@ -20,4 +22,4 @@ if [[ ! -x "$player" ]]; then
 fi
 
 # Do not keep Raycast waiting for a whole spin. Each press starts a new overlay.
-"$player" "$size" "$volume" random "$pack" </dev/null >/dev/null 2>&1 &
+"$player" "$size" "$volume" random "$pack" "$skin" "$jackpot" </dev/null >/dev/null 2>&1 &
