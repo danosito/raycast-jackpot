@@ -6,26 +6,48 @@
 
 Одно нажатие — один автомат в случайном месте на мониторе под указателем. Можно нажимать подряд. Окна прозрачные, пропускают клики и сами исчезают через 3,6 секунды. В настройках расширения **777** можно менять **Machine Size** и **Sound** (включая **Mute**). Никаких ставок, аккаунтов или обращений к Telegram.
 
+## Звук
+
+В **Settings → Extensions → 777 → Sound Pack** есть четыре варианта:
+
+| Пак | Что звучит |
+| --- | --- |
+| **Gamblecore** · по умолчанию | «Let’s go gambling!» в начале серии, три щелчка, зуммер и «Aw, dang it!» на промахе. На тройке — «I can’t stop winning!», на 777 ещё и каскад монет. При частых нажатиях реплики разнесены во времени. |
+| **Chaos** | Те же эффекты, но голос на каждом нажатии, даже если автоматы накладываются друг на друга. |
+| **Arcade** | Щелчки, зуммер, бас и победные ноты без голоса. |
+| **Classic** | Оригинальный механический звук релиза 1.0, без реплик и зуммера. |
+
+Референсы: [Gamblecore](https://www.youtube.com/watch?v=IPFiKEm-oNI) и [история мема от raxdflipnote](https://www.youtube.com/watch?v=KKi3kWrtfRU). В публичном архиве — собственные эффекты и роботизированные реплики, синтезированные заранее с помощью meSpeak. Оригинальные записи из видео не входят в репозиторий и не скачиваются при запуске.
+
+**Свои звуки.** Положи в `~/.config/raycast-jackpot/sounds/` любые из файлов `go.wav`, `dang.wav`, `winning.wav`, `ticks.wav` (три щелчка) и `buzzer.wav`. WAV PCM, 24 000 Гц, моно, до 2 секунд. Удобные длины: 1,2 / 0,65 / 1,5 / 0,3 / 0,43 с соответственно. После закрытия текущих автоматов плеер подхватит их автоматически. Если файла нет или формат неверный, используется встроенный звук. Обновление расширения эту папку не трогает.
+
 ## Установка
 
 Для macOS 13+ (Apple Silicon или Intel) с установленным [Raycast](https://www.raycast.com/). Публикация на GitHub, не в Raycast Store.
 
-### Готовый релиз
+Скачай **`raycast-jackpot-v1.1.0.zip`** из [Releases](https://github.com/danosito/raycast-jackpot/releases/latest), не GitHub **Source code (zip)**. Распакуй и перемести всю папку **Raycast-Jackpot** в домашний каталог (`⇧⌘ H` в Finder). Выбери **один** из вариантов ниже. Не распаковывай архив в `~/.config/raycast/extensions`: копирование файлов само по себе не регистрирует новую команду.
 
-1. Скачай `.rayext` и `.rayext.sha256` из [Releases](https://github.com/danosito/raycast-jackpot/releases/latest) в `Downloads`.
-2. В Терминале укажи скачанную версию. `.rayext` — [zip-архив Raycast CLI](https://developers.raycast.com/information/developer-tools/cli#bundle), двойной клик не требуется:
+### Расширение с настройками
+
+Открой Raycast, войди в аккаунт для команд разработчика и установи [Node.js 24 LTS](https://nodejs.org/) с npm. В Терминале:
 
 ```sh
-cd ~/Downloads
-file=raycast-jackpot-v1.0.0.rayext
-shasum -a 256 -c "$file.sha256" && \
-  unzip -o "$file" -d ~/.config/raycast/extensions/raycast-777
+cd ~/Raycast-Jackpot && npm ci && npm run dev:prebuilt
 ```
 
-3. Перезапусти Raycast и найди **Spin 777**. Если команда не появилась или macOS не запустила локально подписанный плеер, используй сборку ниже. Архив не нотарифицирован Apple.
-4. Выбери **Spin 777** → `⌘ K` → **Configure Command** → **Set Hotkey** → нажми `⌃ \`. Альтернатива: **Settings → Shortcuts**. [Инструкция Raycast](https://manual.raycast.com/command-aliases-and-hotkeys).
+Дождись `ready — built extension successfully`. Открой Raycast и найди **Spin 777**. После появления команды нажми `Ctrl+C` в Терминале. [Команда `ray develop` импортирует расширение](https://developers.raycast.com/information/developer-tools/cli#development); держать Терминал открытым не нужно. Если уже пробовал распаковать версию 1.0, удалять файлы или хоткей не нужно.
 
-Для обновления повтори те же шаги с новым архивом. Если ты уже используешь `npm run dev`, обновляй проект из исходников, чтобы не смешать сборки.
+Для смены звука открой **Settings → Extensions → 777** (выбери само расширение, не строку команды). Первым полем будет **Sound Pack**. Если видны только Sound и Machine Size, закрой настройки, выполни команду импорта выше и заново открой настройки.
+
+### Без Node.js — Script Command
+
+В Raycast открой **Settings → Script Commands → Add Script Directory** и выбери **`~/Raycast-Jackpot/scripts`**. [Raycast проиндексирует скрипт](https://manual.raycast.com/script-commands). Сохрани рядом папку `assets`. Это отдельный способ запуска без панели настроек расширения: размер, громкость и пак меняются в начале `scripts/spin-777.sh`.
+
+### Хоткей и обновление
+
+Выбери **Spin 777** → `⌘ K` → **Configure Command** → **Set Hotkey** (или **Update Hotkey**) → нажми `⌃ \`. Альтернатива: **Settings → Shortcuts**. [Инструкция Raycast](https://manual.raycast.com/command-aliases-and-hotkeys).
+
+Для обновления замени папку новым релизом и повтори импорт тем же способом. Если macOS не запускает готовый плеер (локальная подпись без нотарификации Apple), собери его из исходников ниже.
 
 ### Из исходников
 
@@ -38,15 +60,16 @@ npm ci
 npm run dev
 ```
 
-После `ready` можно остановить команду через `Ctrl+C`: [расширение останется в Raycast](https://developers.raycast.com/basics/create-your-first-extension). При изменениях Swift перезапусти сборку. `npm run build` собирает локальный вариант без наблюдения за изменениями. `npm run bundle` создаёт универсальный `.rayext` и SHA-256 в `dist/`. Ни одна из этих команд ничего не публикует.
+После `ready` можно остановить команду через `Ctrl+C`: [расширение останется в Raycast](https://developers.raycast.com/basics/create-your-first-extension). При изменениях Swift перезапусти сборку. `npm run build` собирает локальный вариант без наблюдения за изменениями. `npm run bundle` создаёт ZIP с импортируемым проектом, универсальным плеером и Script Command, а также SHA-256 в `dist/`. Ни одна из этих команд ничего не публикует.
 
 ```sh
-npm test                    # TypeScript + 64 исхода, тайминги, границы и отрисовка
+npm test                    # TypeScript, 64 исхода, тайминги, отрисовка и все 4 звуковых пака
+SLOTS_PREVIEW=1 npm test    # ещё и WAV-превью в .build/ без включения динамиков
 ./assets/slots 176 0.18     # случайный запуск без Raycast UI
 ./assets/slots 176 0.18 64  # проверка 777 с настоящим Confetti
 ```
 
-Аргументы плеера: размер в пунктах, громкость 0…1, необязательный результат 1…64. `SLOTS_TRACE=1` выводит позиции и количество одновременных окон в терминал. В команде Raycast принудительного выигрыша нет.
+Аргументы плеера: размер в пунктах, громкость 0…1, необязательный результат `1…64` или `random`, затем необязательный пак `gamblecore`, `chaos`, `arcade` или `classic`. `SLOTS_TRACE=1` выводит позиции и количество одновременных окон в терминал. В команде Raycast принудительного выигрыша нет.
 
 ## Как устроено
 
@@ -69,6 +92,8 @@ git -C .build/renderer checkout 59164037c284f877c75b9b791d2cdd098b4352a9
 cargo build --release --locked --manifest-path .build/renderer/Cargo.toml --features cli --bin tlottie-cli --target-dir .build/tlottie
 python3 tools/render.py
 python3 tools/audio.py
+npm install --prefix .build/speech --ignore-scripts mespeak@2.0.2
+python3 tools/gamblecore.py
 npm test && npm run build
 ```
 
@@ -76,4 +101,4 @@ npm test && npm run build
 
 Код этого неофициального расширения — **GPL-2.0-only**, см. [LICENSE](LICENSE). Логика слотов адаптирована с Java на Swift из Telegram Android (Telegram contributors, ревизия `4a0740d`); вместо чата используется локальный оверлей. Исходники для каждого релиза доступны под соответствующим тегом в [репозитории](https://github.com/danosito/raycast-jackpot/tags). Предоставленная графика `SlotMachineAnimated` и производные PNG — отдельные материалы Telegram, права принадлежат их правообладателям; GPL кода на них не распространяется. Проект не связан с Telegram или Raycast.
 
-Звуки: [Casino Audio 1.1](https://kenney.nl/assets/casino-audio) — Kenney Vleugels, [CC0](audio/License.txt); [slot machine payout.wav](https://slapalert.com/sounds/slot-payout) — jack126guy, Freesound, CC0. Щелчки, ноты и мелодии собраны в `tools/audio.py`.
+Звуки: [Casino Audio 1.1](https://kenney.nl/assets/casino-audio) — Kenney Vleugels, [CC0](audio/License.txt); [slot machine payout.wav](https://slapalert.com/sounds/slot-payout) — jack126guy, Freesound, CC0. Щелчки, ноты и мелодии собраны в `tools/audio.py` и `tools/gamblecore.py`.

@@ -13,7 +13,7 @@ private func trace(_ message: String) {
 // A second hotkey press forwards just one small message to the active player.
 // A synchronous acknowledgement also covers simultaneous cold starts. There is
 // no login item, permanent daemon, listening network socket or file queue.
-private let name = "local.raycast-777.\(getuid()).v1" as CFString
+private let name = "local.raycast-777.\(getuid()).v2" as CFString
 private func forward(_ spin: Spin) -> Bool {
     guard let peer = CFMessagePortCreateRemote(nil, name),
           let data = try? JSONEncoder().encode(spin) else { return false }
@@ -70,10 +70,12 @@ private final class Player {
 }
 
 let args = CommandLine.arguments
-guard args.count == 3 || args.count == 4, let size = Int(args[1]), let volume = Float(args[2]) else {
-    fail("usage: slots SIZE VOLUME [1...64]")
+guard (3...5).contains(args.count), let size = Int(args[1]), let volume = Float(args[2]),
+      let pack = SoundPack(rawValue: args.count == 5 ? args[4] : "gamblecore") else {
+    fail("usage: slots SIZE VOLUME [1...64|random] [gamblecore|chaos|arcade|classic]")
 }
-let request = Spin(value: args.count == 4 ? Int(args[3]) ?? 0 : Int.random(in: 1...64), size: size, volume: volume)
+let value = args.count < 4 || args[3] == "random" ? Int.random(in: 1...64) : (Int(args[3]) ?? 0)
+let request = Spin(value: value, size: size, volume: volume, pack: pack)
 guard request.valid else { fail("invalid size, volume or dice value") }
 if forward(request) { exit(0) }
 

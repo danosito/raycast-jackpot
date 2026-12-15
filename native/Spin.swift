@@ -2,6 +2,10 @@
 // SlotMachineAnimated timeline adapted from Telegram Android's SlotsDrawable.
 import Foundation
 
+enum SoundPack: String, Codable, CaseIterable {
+    case gamblecore, chaos, arcade, classic
+}
+
 struct Spin: Codable {
     static let fps = 60.0
     static let intro = 20
@@ -12,6 +16,7 @@ struct Spin: Codable {
     let value: Int
     let size: Int
     let volume: Float
+    var pack: SoundPack = .gamblecore
 
     var valid: Bool { (1...64).contains(value) && (64...512).contains(size) && (0...1).contains(volume) }
     var jackpot: Bool { value == 64 }
