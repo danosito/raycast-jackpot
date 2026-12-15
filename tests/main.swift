@@ -1,0 +1,67 @@
+import AppKit
+
+let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+let assets = root.appendingPathComponent("assets")
+let atlas = try JSONDecoder().decode(Atlas.self, from: Data(contentsOf: assets.appendingPathComponent("frames.json")))
+let machine = try Machine(assets: assets)
+precondition(atlas.sheets.map(\.name) == ["cabinet", "left", "middle", "right", "cover"])
+for sheet in atlas.sheets {
+    let png = NSBitmapImageRep(data: try Data(contentsOf: assets.appendingPathComponent(sheet.name + ".png")))!
+    let bounds = CGRect(x: 0, y: 0, width: png.pixelsWide, height: png.pixelsHigh)
+    for id in Set(sheet.clips.values.flatMap { $0 }) { precondition(bounds.contains(sheet.tile(id))) }
+}
+struct Reference: Decodable { let documents: [Int] }
+let references = try JSONDecoder().decode([String: Reference].self,
+    from: Data(contentsOf: root.appendingPathComponent("tests/results.json")))
+var combinations = Set<[Int]>()
+for value in 1...64 {
+    let spin = Spin(value: value, size: 176, volume: 0)
+    precondition(spin.valid && combinations.insert(spin.symbols).inserted)
+    precondition(value == 1 + spin.symbols[0] + 4 * spin.symbols[1] + 16 * spin.symbols[2])
+    precondition(spin.triple == (Set(spin.symbols).count == 1))
+    precondition(spin.jackpot == (spin.symbols == [3, 3, 3]))
+    let expected = references[String(value)]!.documents
+    precondition([1] + spin.endings + [2] == expected)
+    let tracks = spin.timeline(atlas.sheets)
+    precondition(tracks.count == 5 && tracks.allSatisfy { $0.count == 200 })
+    let light = atlas.sheets[0].clip(1)
+    precondition(tracks[0][0...99].allSatisfy { $0 == light[0] })
+    precondition((tracks[0][100] == light[1]) == spin.triple)
+    precondition(tracks[0].last == light[0])
+    for i in 0...2 {
+        let reel = atlas.sheets[i + 1]
+        let ending = expected[i + 1]
+        precondition(Array(tracks[i + 1].prefix(20)) == reel.clip(8 + i * 6))
+        precondition(Array(tracks[i + 1].suffix(180)) == reel.clip(ending))
+        precondition((20...111).contains(spin.stops[i]))
+    }
+    let layers = machine.layers(for: spin, side: 176)
+    precondition(layers.sublayers!.count == 5)
+    for layer in layers.sublayers![1...] {
+        let animation = layer.animation(forKey: "spin") as! CAKeyframeAnimation
+        precondition(animation.values?.count == 200 && animation.duration == Spin.duration)
+    }
+}
+
+// Snapshot the same CALayers as the live overlay, without capturing the desktop.
+let size = atlas.size
+let context = CGContext(data: nil, width: size, height: size, bitsPerComponent: 8, bytesPerRow: 0,
+                        space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+for (value, frame) in [(64, 10), (64, 53), (64, 125), (64, 199), (40, 199), (22, 185)] {
+    let spin = Spin(value: value, size: size, volume: 0)
+    context.clear(CGRect(x: 0, y: 0, width: size, height: size))
+    machine.layers(for: spin, side: CGFloat(size), still: frame).render(in: context)
+    let bitmap = NSBitmapImageRep(cgImage: context.makeImage()!)
+    // A red pixel from the crossbar of each settled seven. This also catches
+    // a flipped contentsRect: valid tile IDs alone do not ensure correct art.
+    if frame == 199 {
+        let red = [100, 200, 300].map { x in
+            let pixel = bitmap.colorAt(x: x, y: 207)!.usingColorSpace(.deviceRGB)!
+            return pixel.redComponent > 0.75 && pixel.greenComponent < 0.15 && pixel.blueComponent < 0.15
+        }
+        precondition(red == spin.symbols.map { $0 == 3 })
+    }
+    let png = bitmap.representation(using: .png, properties: [:])!
+    try png.write(to: root.appendingPathComponent(".build/spin-\(value)-\(frame).png"))
+}
+print("OK: 64 combinations, four triples, one jackpot, all animation tracks and atlas bounds")

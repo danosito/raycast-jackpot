@@ -1,0 +1,66 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "raycast-777",
+  "version": "1.0.0",
+  "repository": "github:danosito/raycast-jackpot",
+  "title": "777",
+  "description": "Spin a floating slot machine. Hit three sevens for Raycast confetti.",
+  "icon": "icon.png",
+  "author": "danosito",
+  "platforms": ["macOS"],
+  "categories": ["Fun"],
+  "license": "GPL-2.0-only",
+  "private": true,
+  "commands": [
+    {
+      "name": "spin",
+      "title": "Spin 777",
+      "description": "Spin the reels at a random spot on the display under the pointer.",
+      "keywords": ["casino", "jackpot", "slots", "gamble", "слоты", "казино", "джекпот"],
+      "mode": "no-view"
+    }
+  ],
+  "preferences": [
+    {
+      "name": "volume",
+      "title": "Sound",
+      "description": "Volume of the reels and winning chimes.",
+      "type": "dropdown",
+      "required": false,
+      "default": "0.45",
+      "data": [
+        { "title": "Mute", "value": "0" },
+        { "title": "Quiet", "value": "0.18" },
+        { "title": "Normal", "value": "0.45" },
+        { "title": "Loud", "value": "0.85" }
+      ]
+    },
+    {
+      "name": "size",
+      "title": "Machine Size",
+      "description": "Size in screen points, including the lever.",
+      "type": "dropdown",
+      "required": false,
+      "default": "176",
+      "data": [
+        { "title": "Small (128)", "value": "128" },
+        { "title": "Medium (176)", "value": "176" },
+        { "title": "Large (224)", "value": "224" }
+      ]
+    }
+  ],
+  "scripts": {
+    "build:player": "swiftc -swift-version 5 -target $(uname -m)-apple-macosx13.0 -O native/*.swift -o assets/slots",
+    "build": "npm run build:player && ray build -e dist",
+    "bundle": "bash tools/bundle.sh",
+    "dev": "npm run build:player && ray develop",
+    "test": "tsc --noEmit && mkdir -p .build && swiftc -swift-version 5 native/Spin.swift native/Machine.swift tests/main.swift -o .build/verify && .build/verify"
+  },
+  "dependencies": {
+    "@raycast/api": "2.16.2"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "typescript": "~5.9.3"
+  }
+}

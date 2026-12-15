@@ -1,0 +1,7 @@
+.DS_Store
+.build/
+node_modules/
+dist/
+assets/slots
+raycast-env.d.ts
+__pycache__/
