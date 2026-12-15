@@ -11,6 +11,8 @@ codesign -f -s - assets/slots
 version=$(node -p 'require("./package.json").version')
 bundle="raycast-jackpot-v${version}.rayext"
 ray bundle -o "dist/$bundle"
+# The generated source map includes the build machine's absolute paths.
+zip -dq "dist/$bundle" spin.js.map
 # Keep attribution with the binary and preserve the executable bit across unzip.
 zip -q "dist/$bundle" assets/slots LICENSE README.md audio/License.txt
 check=$(mktemp -d)
@@ -19,7 +21,9 @@ unzip -q "dist/$bundle" -d "$check"
 test -x "$check/assets/slots"
 test -f "$check/spin.js"
 test -f "$check/assets/frames.json"
-lipo -verify_arch arm64 x86_64 "$check/assets/slots"
+for arch in arm64 x86_64; do
+  lipo "$check/assets/slots" -verify_arch "$arch"
+done
 codesign --verify --all-architectures "$check/assets/slots"
 cd dist
 shasum -a 256 "$bundle" > "$bundle.sha256"
